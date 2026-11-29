@@ -69,6 +69,11 @@ CONFIG = dict(
     BF_SOFT_MAX=2,                                  # максимум BF-пинов к концу soft-фазы
     BF_WARMUP=5, BF_WARMUP_END="2026-11-25",        # к концу 25.11 — всего 5 BF-пинов; дальше каждый день
     NEW_PROMO_SHARE=0.6,                            # из «промо-слотов» (1 из 4) 60% отдаём новым промо-доскам
+    # Приоритетная партия: пины с id из диапазона PRIORITY_IDS (включительно) идут вперёд очереди,
+    # не более PRIORITY_MAX_PER_DAY в день, чередуясь с обычными пинами (чётные слоты дня и каждый открытый промо-слот).
+    # Правило промо-интервала PROMO_MIN_GAP сохраняется.
+    # Диапазон (0, 0) выключает приоритет. Партия 701–722 (продуктовые пины Starter/$5): выйдет за ~8 дней вместо ~месяца.
+    PRIORITY_IDS=(701, 722), PRIORITY_MAX_PER_DAY=3,
 
     # --- сколько пинов в день ---
     START_DATE="2026-10-01",                        # день 1; до этой даты ничего не публикуется
@@ -324,6 +329,15 @@ def is_new_board(r):
     return board_of(r) in set(cfg("NEW_BOARDS"))
 
 
+def is_priority(r):
+    """Пин приоритетной партии (id в диапазоне PRIORITY_IDS)."""
+    lo, hi = cfg("PRIORITY_IDS")
+    try:
+        return lo <= int(r["id"]) <= hi and hi > 0
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
 def is_bf(r):
     """Пин акции Black Friday (код BF30 в ссылке или описании)."""
     return "bf30" in ((r.get("link") or "") + " " + (r.get("description") or "")).lower()
@@ -390,7 +404,8 @@ def choose_pins(cands, since_promo, k, counts=None, day=None, bf_done=0, bf_tota
     share = float(cfg("NEW_BOARD_SHARE"))
     pshare = float(cfg("NEW_PROMO_SHARE"))
     gap = cfg("PROMO_MIN_GAP")
-    n_new = bf_today = 0
+    n_new = bf_today = prio_today = 0
+    prio_max = int(cfg("PRIORITY_MAX_PER_DAY"))
 
     def best_of(rows_, want_new):
         best = None
@@ -400,11 +415,13 @@ def choose_pins(cands, since_promo, k, counts=None, day=None, bf_done=0, bf_tota
                 best = (key, r)
         return best[1] if best else None
 
-    def eligible(want_new, promo_only=False):
+    def eligible(want_new, promo_only=False, skip_priority=False):
         out = []
         for r in pool:
             # BF-пины не берём из обычного пула (их выбирает отдельный блок по bf_cum)
             if is_new_board(r) != want_new or (is_bf(r) and day is not None) or not bf_allowed(r, day):
+                continue
+            if skip_priority and is_priority(r):
                 continue
             promo = board_kind(r.get("board")) == "promo"
             if promo and since_promo < gap or promo_only and not promo:
@@ -420,11 +437,19 @@ def choose_pins(cands, since_promo, k, counts=None, day=None, bf_done=0, bf_tota
             pick = best_of(bf, False)
             if pick is not None:
                 bf_today += 1
+        # Приоритетная партия: до PRIORITY_MAX_PER_DAY, на чётных слотах дня или в промо-слотах
+        if pick is None and prio_today < prio_max and (len(picks) % 2 == 0 or promo_open):
+            prio = [r for r in pool if is_priority(r) and not is_bf(r) and bf_allowed(r, day)
+                    and (promo_open or board_kind(r.get("board")) != "promo")]
+            pick = best_of(prio, False)
+            if pick is not None:
+                prio_today += 1
         if pick is None and promo_open and ((day or date.min).toordinal() + len(picks)) % 10 < int(round(pshare * 10)):
-            pick = best_of(eligible(True, promo_only=True), True)      # промо-слот — новой промо-доске
+            pick = best_of(eligible(True, promo_only=True, skip_priority=True), True)
         if pick is None:
             want_new = n_new < math.ceil((len(picks) + 1) * share)
-            pick = best_of(eligible(want_new), want_new) or best_of(eligible(not want_new), not want_new)
+            pick = (best_of(eligible(want_new, skip_priority=True), want_new)
+                    or best_of(eligible(not want_new, skip_priority=True), not want_new))
         if pick is None:
             break
         pool.remove(pick)
