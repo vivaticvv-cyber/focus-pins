@@ -1,8 +1,8 @@
-# Auto status (ops_report.py) — 2026-11-29 13:43 UTC
+# Auto status (ops_report.py) — 2026-11-30 02:55 UTC
 
 ## Pinterest (pins.csv)
 - Строк 636: new 177, published 378, ready 77, scheduled 4
-- Неопубликованных информационных (new+ready): 156; хватит до 2027-01-05; до 2027-01-14 докупить ≈ 41
+- Неопубликованных информационных (new+ready): 156; хватит до 2027-01-06; до 2027-01-14 докупить ≈ 37
 - Неопубликованных промо (new+ready): 98; хватит до >2027-01-14; до 2027-01-14 докупить ≈ 0
 - Запас информационных: 37 дн. → в норме
 - lint pins.csv: замечаний нет
@@ -10,8 +10,8 @@
 - Описаний с фразой-добивкой «small visible step»: 0
 
 ## Facebook/X (social.csv)
-- S (Facebook, Buffer): ready 22 (без картинки: 0), new 0, scheduled/published 12
-- SX (X, Buffer): ready 54 (без картинки: 0), new 0, scheduled/published 27
+- S (Facebook, Buffer): ready 21 (без картинки: 0), new 0, scheduled/published 13
+- SX (X, Buffer): ready 53 (без картинки: 0), new 0, scheduled/published 28
 - M (Facebook, Metricool): ready 60 (без картинки: 0), new 0, scheduled/published 0
 
 ## Партии
@@ -19,7 +19,9 @@
 - Отклонённых строк нет
 
 ## Последние запуски Actions
-- 11-29T13:43 Ops report: in_progress
+- 11-30T02:55 Ops report: in_progress
+- 11-30T02:55 Autopilot: success
+- 11-29T13:43 Ops report: success
 - 11-29T12:22 Ops report: success
 - 11-29T12:22 Daily pins: success
 - 11-29T11:04 Ops report: success
@@ -27,5 +29,3 @@
 - 11-29T09:18 Ops report: success
 - 11-29T09:18 Merge pins batch: success
 - 11-29T09:03 Check code: success
-- 11-29T03:01 Ops report: success
-- 11-29T03:01 Daily pins: success
