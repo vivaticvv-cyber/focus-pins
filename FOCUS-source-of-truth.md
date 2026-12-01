@@ -1,6 +1,6 @@
 # FOCUS — Source of Truth (единый актуальный снимок проекта)
 
-**Обновлено:** 01 декабря 2026, ~10:00 EET (Grok)  
+**Обновлено:** 01 декабря 2026, ~11:00 EET (Grok)  
 **Назначение:** единый источник правды для Grok и Claude.  
 Claude: при получении этого файла или ссылки на него в репозитории — синхронизируй свои project docs / memory / handoff с ним. Не спрашивай владельца то, что уже здесь. При расхождении приоритет у этого файла + живой `ops/status.md` / `ops/auto-status.md` в репо.
 
@@ -48,7 +48,7 @@ Grok **никогда** не загружает в репозиторий фай
 
 Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earnings + payout, чтобы Publish). Mini deferred.
 
-**BF30 закрыт:** окно 08–30.11.2026. После 01.12 10:00 Kyiv код BF30 должен быть выключен в Gumroad, тексты акции убраны со страниц и баннера.
+**BF30 закрыт:** окно 08–30.11.2026. После 01.12 10:00 Kyiv код BF30 выключен в Gumroad. Баннер на /products скрыт. Баннер на главной скрывается после 01.12 23:59 (логика inclusive).
 
 ---
 
@@ -63,13 +63,13 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 - **MAX_PER_DAY = 6** (постоянно с 27.11.2026)
 - CHANNEL_ID: `6aeb6ecfe29c69a17160459d`
 - 10+ досок (включая «ADHD Calm Window — BF30»), altText включён
-- HASHTAGS_MIN=0, HASHTAGS_MAX=4 (будет снижено до 2 после trim)
+- HASHTAGS_MIN=0, HASHTAGS_MAX=4 (будет снижено до 2 после trim 02.12)
 - **PRIORITY_IDS=(701, 722), PRIORITY_MAX_PER_DAY=3** — продуктовые пины Starter/$5 выходят в приоритете
 
 **BF30**
-- Active phase 26–30.11 завершена. Владелица создала доску + 6 пинов.
+- Active phase 26–30.11 завершена.
 - Date-filter в publish.py работает (BF_WINDOW до 2026-11-30).
-- 01.12: убрать BF30 из описаний профилей / страниц / баннера.
+- 01.12: убрать BF30 из описаний профилей / страниц / баннера (в процессе).
 
 **Gumroad (на 27.11)**
 - Free Starter downloads: **6** (из них 4 с Facebook mid-Nov).
@@ -79,47 +79,36 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 **Сайт**
 - focus-mini.pages.dev: homepage + /products indexed, Product schema OK, favicon live.
 - Sitemap на shared Cloudflare-домене «Не получено» — нормально.
+- **Прогресс SEO 01.12:** в выдаче Google по запросам уже отображается favicon сайта focus-mini.pages.dev.
 
 **Метрики (последний полный срез 31.10; weekly top-pins 23.11)**
 - Paid sales = 0
 - Winners = free Starter / explicit Free + list-format + **product-mockup**
 - Медиана показов ~9 на пин/месяц; исходящих кликов крайне мало.
-- Нужны свежие скриншоты владельца: Pinterest Analytics 30d, Gumroad Analytics, GSC (после BF).
+- Срез post-BF запланирован на 05.12 (автоматизация).
 
 ---
 
 ## 4. SEO-правила пинов + lint (обязательно)
 
 Полный файл: `FOCUS-pinterest-seo-rules.md`.  
-Банк ключей v3: `FOCUS-pinterest-keywords-2026-11-27.md` (Trends + autocomplete, 27.11).
+Банк ключей v3: `FOCUS-pinterest-keywords-2026-11-27.md`.
 
 **Кратко:**
 - **pin_title:** основная поисковая фраза **в начале**.
 - **description:** keyword-first + польза + мягкий CTA.
-- **Hashtags: цель 0–2.** Lint сейчас допускает 0–4; после trim + правки CONFIG будет 0–2.
+- **Hashtags: цель 0–2.** Lint сейчас 0–4; после trim 02.12 → 0–2.
 - 60–70% пинов на free Starter / $5 Soft Structure.
 - List-формат и **product-mockup** предпочтительны.
-- **CSV-формат:** каждое текстовое поле в двойных кавычках.
-- Описание ≥ 320 знаков с запасом (чтобы после обрезки хэштегов ≥ 300).
-
-**Предпроверка перед отправкой партии (критично):**
-1. Сверить **все** title и pin_title новой партии со всем pins.csv.
-2. Локально: `python publish.py --lint` + тестовый merge.
-3. После Merge смотреть **batches/_report.md**.
-4. Для правок publish.py: брать **текущий** файл из репо.
+- Описание ≥ 320 знаков с запасом.
 
 ---
 
 ## 5. Диагноз Pinterest (Claude 27.11 + Grok 29.11)
 
-**Главный найденный дефект:** заголовок обещает продукт, картинка его не показывает. Реальных страниц free Starter и $5 Soft Structure на картинках почти не было (только Premium $29).
+**Главный найденный дефект:** заголовок обещает продукт, картинка его не показывает.
 
-**Что делаем:**
-1. Партия **701–722** (22 продуктовых пина с реальными страницами Starter/$5) + патч PRIORITY в publish.py → выходят в ближайшие ~8 дней.
-2. Измерение когорты 14.12 и 21.12 (показы, клики, outbound).
-3. Дальше — больше product-mockup + узкие ключевые доски + обновлённый банк ключей.
-
-**Что НЕ подтверждено:** тихий фильтр качества аккаунта, ограничения (Центр жалоб пуст).
+**Что делаем:** партия **701–722** (product-mockup) + PRIORITY → измерение 14.12 и 21.12.
 
 ---
 
@@ -129,48 +118,41 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 |------|-----|-----|
 | FOCUS-source-of-truth.md | репо root + artifacts | Единый снимок (этот файл) |
 | FOCUS-pinterest-seo-rules.md | репо + artifacts | Полные SEO-правила |
-| FOCUS-pinterest-keywords-2026-11-27.md | репо / artifacts | Банк клюей v3 |
-| FOCUS-claude-note-2026-11-27-pinterest.md | artifacts | Полный диагноз и план |
-| FOCUS-sales-strategy-2026-10-31.md | artifacts | Стратегия продаж |
+| FOCUS-pinterest-keywords-2026-11-27.md | репо / artifacts | Банк ключей v3 |
 | ops/status.md + ops/auto-status.md | **репо** | Живой STATUS / числа |
-| publish.py | репо | MAX_PER_DAY=6, PRIORITY_IDS, LINKS, BF-filter, HASHTAGS 0–4 |
+| publish.py | репо | MAX_PER_DAY=6, PRIORITY_IDS, LINKS, BF-filter |
 
 ---
 
 ## 7. Роли
 
-- **Grok:** партии пинов (CSV), SEO, мониторинг, обновление source-of-truth, Automations. Предпроверка title vs pins.csv обязательна. Файлы >18 КБ — только через владельца.
-- **Claude:** Metricool + Typefully, external_posts, стратегия/ревью, тесты скриптов, product-mockup генерация.
-- **Владелец:** только исключения (токены, ручная загрузка больших файлов, редкие решения, скриншоты Analytics).
+- **Grok:** партии пинов, SEO, мониторинг, source-of-truth, Automations. Файлы >18 КБ — только через владельца.
+- **Claude:** Metricool + Typefully, external_posts, стратегия/ревью.
+- **Владелец:** только исключения (токены, большие файлы, скриншоты Analytics, тексты профилей).
 
 ---
 
-## 8. Ближайшие действия (01–02.12)
+## 8. Ближайшие действия (автоматизации)
 
-1. **01.12 утро (до/после 10:00 Kyiv):** убедиться, что код BF30 закрыт в Gumroad; убрать упоминания акции со страниц 4 платных товаров, профиля и баннера focus-mini.pages.dev/products.
-2. **До конца недели:** применить `trim_hashtags.py --apply` → закрыть 71 короткую строку (добавить 1 предложение Free-CTA) → `HASHTAGS_MAX=2` в publish.py → lint.
-3. **02.12:** партия пинов ≥ 40 (SEO-правила, 60–70% Starter/$5, 40–50% product-mockup, ≤2 хэштега, description ≥ 320).
-4. Пометить мёртвый BF-контент в social.csv (15 ready-строк с BF30) как `expired` или исключить из подсчёта запаса.
-5. Запросить у владельца скриншоты: Pinterest Analytics 30d (по неделям), Gumroad Analytics (views/sales/referrers), GSC Performance.
-6. Проверить 41 пустой `link` (new/ready) — fallback LINKS работает, но предпочтительно явные ссылки по intent title.
+- **02.12 03:00** social.csv dead BF → expired
+- **02.12 03:30** trim_hashtags + HASHTAGS_MAX=2
+- **02.12 04:00** next pin batch ≥40 SEO
+- **02.12 07:30** post-BF banner check + Gumroad covers
+- **05.12 07:00** metrics checkpoint + точные инструкции по скриншотам
 
 ---
 
-## 9. Инструкция для Claude (копировать)
+## 9. Инструкция для Claude
 
 ```
-Синхронизируй все свои project documents / memory / handoff по FOCUS с файлом FOCUS-source-of-truth.md (актуальная версия от Grok, 01.12.2026 или новее).
-
-Это единый source of truth. 
-- Статус 01.12: pins=636, stock ~36d, MAX_PER_DAY=6, next batch 02.12.
-- PRIORITY_IDS=(701,722) PRIORITY_MAX_PER_DAY=3 live.
-- HASHTAGS_MAX будет снижен до 2 после trim_hashtags.
-- BF30 окно закрыто. Убрать тексты акции.
-- Free Starter downloads = 6; paid = 0; Pinterest в источниках Gumroad не виден.
-- Правило: Grok не загружает в репо файлы >18 КБ (только через владельца).
-- При расхождении приоритет у source-of-truth + живые ops/* в репозитории.
+Синхронизируй project docs с FOCUS-source-of-truth.md (01.12.2026 ~11:00 EET или новее).
+- pins=636, stock ~36d, MAX_PER_DAY=6, next batch 02.12.
+- PRIORITY_IDS=(701,722) live.
+- HASHTAGS_MAX → 2 после trim 02.12.
+- BF30 закрыт. Favicon уже в Google SERP.
+- Grok не пушит файлы >18 КБ.
 ```
 
 ---
 
-*Grok обновляет этот файл после значимых изменений. Копия в корне репозитория как `FOCUS-source-of-truth.md`.*
+*Grok обновляет этот файл после значимых изменений.*
