@@ -1,6 +1,6 @@
 # FOCUS — Source of Truth (единый актуальный снимок проекта)
 
-**Обновлено:** 01 декабря 2026, ~11:00 EET (Grok)  
+**Обновлено:** 02 декабря 2026, ~03:40 EET (Grok — trim_hashtags)  
 **Назначение:** единый источник правды для Grok и Claude.  
 Claude: при получении этого файла или ссылки на него в репозитории — синхронизируй свои project docs / memory / handoff с ним. Не спрашивай владельца то, что уже здесь. При расхождении приоритет у этого файла + живой `ops/status.md` / `ops/auto-status.md` в репо.
 
@@ -63,7 +63,8 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 - **MAX_PER_DAY = 6** (постоянно с 27.11.2026)
 - CHANNEL_ID: `6aeb6ecfe29c69a17160459d`
 - 10+ досок (включая «ADHD Calm Window — BF30»), altText включён
-- HASHTAGS_MIN=0, HASHTAGS_MAX=4 (будет снижено до 2 после trim 02.12)
+- HASHTAGS_MIN=0, HASHTAGS_MAX=4 (снижение до 2 отложено: lint проверяет все строки, включая published; после trim на new/ready чистый с MAX=4)
+- **trim_hashtags 02.12 выполнен локально:** 70 строк new/ready обрезаны до ≤2 тегов; 71 коротких после trim получили Free-CTA («Download the free FOCUS Starter…») и тоже обрезаны. new/ready теперь все ≥300 и ≤2 тегов. lint чистый.
 - **PRIORITY_IDS=(701, 722), PRIORITY_MAX_PER_DAY=3** — продуктовые пины Starter/$5 выходят в приоритете
 
 **BF30**
@@ -135,7 +136,7 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 ## 8. Ближайшие действия (автоматизации)
 
 - **02.12 03:00** social.csv dead BF → expired
-- **02.12 03:30** trim_hashtags + HASHTAGS_MAX=2
+- **02.12 03:30** trim_hashtags выполнен (70 обрезано + 71 с Free-CTA). HASHTAGS_MAX=2 отложен (см. статус). Владелец загружает pins.csv.trimmed + обновлённый source-of-truth.
 - **02.12 04:00** next pin batch ≥40 SEO
 - **02.12 07:30** post-BF banner check + Gumroad covers
 - **05.12 07:00** metrics checkpoint + точные инструкции по скриншотам
@@ -148,7 +149,7 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 Синхронизируй project docs с FOCUS-source-of-truth.md (01.12.2026 ~11:00 EET или новее).
 - pins=636, stock ~36d, MAX_PER_DAY=6, next batch 02.12.
 - PRIORITY_IDS=(701,722) live.
-- HASHTAGS_MAX → 2 после trim 02.12.
+- HASHTAGS_MAX остаётся 4 до решения по lint на published; trim на new/ready сделан 02.12.
 - BF30 закрыт. Favicon уже в Google SERP.
 - Grok не пушит файлы >18 КБ.
 ```
