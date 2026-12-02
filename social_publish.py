@@ -233,7 +233,7 @@ def choose(rows, net, when=None):
     last_day = when is not None and when.date().isoformat() == cfg("BF_LAST_DAY") and phase == "win"
     ok_kinds = {"pre": ("bf_pre", "bf_any"), "win": ("bf_win", "bf_any", "bf_last")}.get(phase, ())
     cands = sorted((r for r in rows if r["network"] == net and status(r) == "ready"
-                    and not r["id"].startswith("M")), key=lambda r: r["id"])      # M-строки — для Metricool
+                    and not r["id"].startswith("M")), key=lambda r: r["id"])      # M-строки — для Metricool; expired/другие статусы игнорируются
     cands = [r for r in cands if not bf_kind(r) or bf_kind(r) in ok_kinds]
     if not last_day:
         cands = [r for r in cands if bf_kind(r) != "bf_last"]

@@ -71,7 +71,9 @@ def main():
         rdy = [r for r in g if r["status"] == "ready"]
         noimg = [r["id"] for r in rdy if not (r.get("image") or "").strip()]
         new = sum(r["status"] == "new" for r in g)
-        L.append(f"- {name}: ready {len(rdy)} (без картинки: {len(noimg)}), new {new}, scheduled/published {sum(r['status'] in ('scheduled', 'published') for r in g)}")
+        expired = sum(r["status"] == "expired" for r in g)
+        extra = f", expired {expired}" if expired else ""
+        L.append(f"- {name}: ready {len(rdy)} (без картинки: {len(noimg)}), new {new}, scheduled/published {sum(r['status'] in ('scheduled', 'published') for r in g)}{extra}")
         if noimg:
             L.append(f"  - ОШИБКА: ready без картинки → publish упадёт: {', '.join(noimg)} (нужно status=new)")
     # очереди партий
