@@ -1,8 +1,8 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-03 ~04:37 Kyiv (Grok — daily check)
+**Updated:** 2026-12-03 ~04:50 Kyiv (Grok — insurance run)
 
-## STATUS: IN PROGRESS
+## STATUS: DONE
 
 pins=636. Info stock ~35d (>21). Next batch due 2026-12-02 (stock high, no urgency).
 
@@ -16,7 +16,8 @@ pins=636. Info stock ~35d (>21). Next batch due 2026-12-02 (stock high, no urgen
 - Auto-status свежий
 - Daily pins: success (последний 02.12 17:25 UTC)
 - Ops report: success (01:08 UTC)
-- Autopilot #131: **failure** — Buffer X InvalidInputError (duplicate post around same time). Facebook опубликован OK (S011).
+- Autopilot #131: failure — Buffer X InvalidInputError (post too close to previous ~6h earlier). Facebook опубликован OK (S011).
+- Buffer X: no scheduled posts. Last sent 02.12 19:24 UTC (SX024 text). Timing proximity caused reject. Next Autopilot will retry later.
 
 ### NEED
-- Проверить Buffer очередь X на дубли постов около текущего времени. Возможно повторится.
+- Нет (ожидание следующего Autopilot для X)
