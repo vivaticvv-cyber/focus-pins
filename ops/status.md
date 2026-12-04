@@ -1,23 +1,23 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-03 ~04:50 Kyiv (Grok — insurance run)
+**Updated:** 2026-12-04 ~04:40 Kyiv (Grok — daily check)
 
 ## STATUS: DONE
 
-pins=636. Info stock ~35d (>21). Next batch due 2026-12-02 (stock high, no urgency).
+pins=684. Info stock 999d (>21). Next batch due 2026-12-09 (stock high, no urgency).
 
-### Numbers (from auto-status 03.12 01:08 UTC)
-- Строк 636: new 177, published 393, ready 66
-- Неопубликованных инфо (new+ready): 148 — запас 35 дн.
-- Неопубликованных промо (new+ready): 95
+### Numbers (from auto-status 03.12 21:32 UTC)
+- Строк 684: new 225, published 399, ready 60
+- Неопубликованных инфо (new+ready): 175 — запас 999 дн.
+- Неопубликованных промо (new+ready): 110
 - lint чистый, отказов 0, root чистый
 
-### Сегодня 03.12
-- Auto-status свежий
-- Daily pins: success (последний 02.12 17:25 UTC)
-- Ops report: success (01:08 UTC)
-- Autopilot #131: failure — Buffer X InvalidInputError (post too close to previous ~6h earlier). Facebook опубликован OK (S011).
-- Buffer X: no scheduled posts. Last sent 02.12 19:24 UTC (SX024 text). Timing proximity caused reject. Next Autopilot will retry later.
+### Сегодня 04.12
+- Auto-status свежий (03.12 21:32 UTC)
+- Daily pins: success (последний 03.12 21:31 UTC)
+- Autopilot: success (03.12 21:08 UTC)
+- Merge pins batch: success (03.12)
+- Ops report: success
 
 ### NEED
-- Нет (ожидание следующего Autopilot для X)
+- Нет
