@@ -373,3 +373,7 @@
 
 ## 2026-12-03 19:57 UTC
 - pins_batch_23_fix.csv: принято 22, отклонено 0
+
+## 2026-12-05 13:28 UTC
+- pins_batch_24.csv: принято 47, отклонено 1 → batches/rejected_pins_batch_24.csv
+  - id 794: title повторяет существующий пин
