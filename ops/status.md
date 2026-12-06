@@ -1,23 +1,23 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-05 ~04:40 Kyiv (Grok — daily check)
+**Updated:** 2026-12-06 ~04:40 Kyiv (Grok — daily check)
 
 ## STATUS: DONE
 
-pins=684. Info stock 41d (>21). Next batch due 2026-12-09 (stock high, no urgency).
+pins=732. Info stock high (>21d, ~999d per auto-status). Next batch due 2026-12-09 (stock high, no urgency).
 
-### Numbers (from auto-status 04.12 11:02 UTC)
-- Строк 684: new 225, published 401, ready 54, scheduled 4
-- Неопубликованных инфо (new+ready): 171 — запас 41 дн.
-- Неопубликованных промо (new+ready): 108
+### Numbers (from auto-status 05.12 13:41 UTC)
+- Строк 732: new 273, published 406, ready 49, scheduled 4
+- Неопубликованных инфо (new+ready): 205 — запас 999 дн.
+- Неопубликованных промо (new+ready): 117
 - lint чистый, отказов 0, root чистый
 
-### Сегодня 05.12
-- Auto-status свежий (04.12 11:02 UTC)
-- Daily pins: success (последний 04.12 11:01 UTC)
-- Autopilot: success (04.12 10:47 UTC)
+### Сегодня 06.12
+- Auto-status свежий (05.12 13:41 UTC)
+- Daily pins: success (последний 05.12 12:26 UTC)
+- Autopilot: success (05.12 11:14 UTC)
 - Ops report: success
-- Merge: нет новых (последний success 03.12)
+- Merge: success 05.12 (batch_24)
 
 ### NEED
 - Нет
