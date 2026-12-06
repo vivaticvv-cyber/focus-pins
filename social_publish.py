@@ -59,6 +59,8 @@ CONFIG = dict(
     FB_TEXT_MIN=180, FB_TEXT_MAX=700,
     HASHTAGS_MAX=2,
     SKIP_BUSY_DAYS=True,     # в дни, когда у сети уже есть пост Metricool/Typefully, Buffer не публикует
+    # Пауза X (Twitter) из‑за предупреждения о видимости. До этой даты (включительно) X не планируем.
+    X_PAUSE_UNTIL="2026-12-13",  # 07–13.12.2026 = 1 неделя с 07.12; с 14.12 снова можно
 )
 CSV = "social.csv"
 EXTERNAL = "external_posts.csv"
@@ -67,6 +69,19 @@ ET = ZoneInfo("America/New_York")
 
 def cfg(name):
     return CONFIG[name]
+
+def x_paused(today=None):
+    """True если сегодня ещё действует пауза X (включительно до X_PAUSE_UNTIL)."""
+    until = (cfg("X_PAUSE_UNTIL") or "").strip()
+    if not until:
+        return False
+    d = today or date.today()
+    try:
+        end = date.fromisoformat(until)
+    except ValueError:
+        return False
+    return d <= end
+
 
 
 # ------------------------------------------------------------------ CSV
@@ -232,6 +247,8 @@ def choose(rows, net, when=None):
     phase = bf_phase(when)
     last_day = when is not None and when.date().isoformat() == cfg("BF_LAST_DAY") and phase == "win"
     ok_kinds = {"pre": ("bf_pre", "bf_any"), "win": ("bf_win", "bf_any", "bf_last")}.get(phase, ())
+    if net == "x" and x_paused():
+        return []
     cands = sorted((r for r in rows if r["network"] == net and status(r) == "ready"
                     and not r["id"].startswith("M")), key=lambda r: r["id"])      # M-строки — для Metricool; expired/другие статусы игнорируются
     cands = [r for r in cands if not bf_kind(r) or bf_kind(r) in ok_kinds]

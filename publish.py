@@ -73,11 +73,11 @@ CONFIG = dict(
     # не более PRIORITY_MAX_PER_DAY в день, чередуясь с обычными пинами (чётные слоты дня и каждый открытый промо-слот).
     # Правило промо-интервала PROMO_MIN_GAP сохраняется.
     # Диапазон (0, 0) выключает приоритет. Партия 701–722 (продуктовые пины Starter/$5): выйдет за ~8 дней вместо ~месяца.
-    PRIORITY_IDS=(701, 722), PRIORITY_MAX_PER_DAY=3,
+    PRIORITY_IDS=(771, 818), PRIORITY_MAX_PER_DAY=3,  # узкоболевые batch 24; 701–722 уже частично вышли
 
     # --- сколько пинов в день ---
     START_DATE="2026-10-01",                        # день 1; до этой даты ничего не публикуется
-    MAX_PER_DAY=6,                                  # с 27.11.2026: 6/день для роста показов (было 10)
+    MAX_PER_DAY=4,                                  # с 06.12.2026: 4/день (было 6) — больше показов на пин + место под ручные
     STAGE_DAYS=10,                                  # длина этапа
     STAGE0_BASE=2, STAGE0_PLUS_DAYS=3,              # этап 1: базово 2, в 3 днях из 10 — по 3
     STAGE1_BASE=4, STAGE_STEP=2, PLUS_DAYS=3,       # этап 2: 4, дальше +2 за этап; в 3 днях из 10 — на 1 больше
@@ -477,6 +477,10 @@ def generation_order(rows, today=None):
         if a - timedelta(days=cfg("BF_GENERATE_DAYS_BEFORE")) <= today <= b:
             order += [r for r in cand if is_bf(r)]
     rest = [r for r in cand if r not in order]
+    # приоритетная когорта (узкоболевые) — раньше остальных new
+    prio = [r for r in rest if is_priority(r)]
+    order += prio
+    rest = [r for r in rest if r not in prio]
     newb = [r for r in rest if is_new_board(r)]
     while newb:
         best = min(newb, key=lambda r: (counts.get(board_of(r), 0), int(r["id"])))
