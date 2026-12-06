@@ -1,4 +1,4 @@
-# Auto status (ops_report.py) — 2026-12-06 13:52 UTC
+# Auto status (ops_report.py) — 2026-12-06 17:59 UTC
 
 ## Pinterest (pins.csv)
 - Строк 732: new 271, published 412, ready 45, scheduled 4
@@ -15,17 +15,17 @@
 - M (Facebook, Metricool): ready 60 (без картинки: 0), new 0, scheduled/published 0
 
 ## Партии
-- Файлов в корне, ждущих слияния: нет
+- Файлов в корне, ждущих слияния: social_batch_engage_fb_1.csv
 - Отклонённых строк нет
 
 ## Последние запуски Actions
-- 12-06T13:52 Ops report: in_progress
+- 12-06T17:58 Ops report: in_progress
+- 12-06T17:58 Merge pins batch: success
+- 12-06T17:55 Check code: success
+- 12-06T17:54 Check code: success
+- 12-06T13:52 Ops report: success
 - 12-06T12:23 Ops report: success
 - 12-06T12:23 Daily pins: success
 - 12-06T10:58 Ops report: success
 - 12-06T10:58 Autopilot: success
 - 12-06T06:46 Ops report: success
-- 12-06T06:45 Merge pins batch: success
-- 12-06T03:13 Ops report: success
-- 12-06T03:12 Daily pins: success
-- 12-06T02:41 Ops report: success
