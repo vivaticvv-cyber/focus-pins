@@ -400,6 +400,9 @@ def run(mode="run", now=None, client=None, csv_path=CSV, root=".", rng=None, url
         save(rows, header, csv_path)
 
     for net in cfg("CHANNELS"):
+        if net == "x" and x_paused(today):
+            print(f"[x] пауза до {cfg('X_PAUSE_UNTIL')} — пропуск сети")
+            continue
         plan = posts_for_day(net, today, external)
         why = ""
         if plan == 0:
@@ -449,6 +452,10 @@ def run(mode="run", now=None, client=None, csv_path=CSV, root=".", rng=None, url
             continue
         r = choose(rows, net, when)
         if not r:
+            # Пауза X: choose() возвращает [] — это не авария
+            if net == "x" and x_paused(today):
+                print(f"[{net}] пауза до {cfg('X_PAUSE_UNTIL')} включительно — сегодня не публикуем")
+                continue
             print(f"::error::[{net}] нет готовых строк (status=ready) с подходящим видом/ссылкой — "
                   f"пополните social.csv и запустите «Social images»")
             red = True
