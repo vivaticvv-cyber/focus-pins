@@ -1,24 +1,23 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-07 ~04:45 Kyiv (Grok — insurance run)
+**Updated:** 2026-12-09 ~04:40 Kyiv (Grok — daily check)
 
 ## STATUS: DONE
 
-pins=732. Info stock high (>21d, ~999d per auto-status). Next batch due 2026-12-09 (stock high, no urgency).
+pins=732. Info stock high (>21d, 999d per auto-status). Next batch due 2026-12-16 (stock high, no urgency).
 
-### Numbers (from auto-status 06.12 18:40 UTC)
-- Строк 732: new 271, published 412, ready 45, scheduled 4
-- Неопубликованных инфо (new+ready): 201 — запас 999 дн.
-- Неопубликованных промо (new+ready): 115
+### Numbers (from auto-status 08.12 15:51 UTC)
+- Строк 732: new 271, published 419, ready 40, scheduled 2
+- Неопубликованных инфо (new+ready): 197 — запас 999 дн.
+- Неопубликованных промо (new+ready): 114
 - lint чистый, отказов 0
 
-### Сегодня 07.12
-- Auto-status свежий (06.12 18:40 UTC)
-- Daily pins: success (последний 06.12)
-- Autopilot: success (06.12)
+### Сегодня 09.12
+- Auto-status свежий (08.12 15:51 UTC)
+- Daily pins: success (последний 08.12)
+- Autopilot: success (08.12 после фикса)
 - Ops report: success
-- Merge: success 06.12 (social_batch_engage_fb_1_fix: 12/0)
-- Root cleaned: deleted social_batch_engage_fb_1_fix.csv
+- Root чистый (нет pins_batch_* / social_batch_* / product_specs_*)
 
 ### NEED
 - none
