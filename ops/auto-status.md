@@ -1,4 +1,4 @@
-# Auto status (ops_report.py) — 2026-12-14 09:59 UTC
+# Auto status (ops_report.py) — 2026-12-14 18:02 UTC
 
 ## Pinterest (pins.csv)
 - Строк 732: new 256, published 438, ready 34, scheduled 4
@@ -19,7 +19,9 @@
 - Отклонённых строк нет
 
 ## Последние запуски Actions
-- 12-14T09:59 Ops report: in_progress
+- 12-14T18:01 Ops report: in_progress
+- 12-14T18:01 Autopilot: success
+- 12-14T09:59 Ops report: success
 - 12-14T09:58 Daily pins: success
 - 12-14T09:40 Ops report: success
 - 12-14T09:39 Autopilot: success
@@ -27,5 +29,3 @@
 - 12-13T18:14 Ops report: success
 - 12-13T18:14 Daily pins: success
 - 12-13T16:43 Ops report: success
-- 12-13T16:43 Autopilot: success
-- 12-13T09:39 Ops report: success
