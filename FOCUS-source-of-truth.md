@@ -1,6 +1,6 @@
 # FOCUS — Source of Truth (единый актуальный снимок проекта)
 
-**Обновлено:** 17 декабря 2026, ~23:00 EET (Grok — пакет Claude 13.12 + priority 771–818 + engage solid/grad)  
+**Обновлено:** 18 декабря 2026, ~15:05 EET (Grok — engage manual-only + package live)  
 **Назначение:** единый источник правды для Grok и Claude.  
 Claude: при получении этого файла или ссылки на него в репозитории — синхронизируй свои project docs / memory / handoff с ним. Не спрашивай владельца то, что уже здесь. При расхождении приоритет у этого файла + живой `ops/status.md` / `ops/auto-status.md` в репо.
 
@@ -13,22 +13,20 @@ Claude: при получении этого файла или ссылки на
 ## 1. Главная цель и ограничения
 
 - **Единственная метрика успеха:** платные продажи на Gumroad.
-- Максимум автоматизации, минимум участия владельца (только исключения: токены, цены, редкие решения, metrics screenshots, ручные репосты engage в ADHD-группы).
+- Максимум автоматизации, минимум участия владельца (только исключения: токены, цены, редкие решения, metrics screenshots, **ручные репосты engage в ADHD-группы**).
 - Аудитория: люди с ADHD. Тон всегда спокойный, без стыда, без FOMO, один маленький шаг, без медицинских обещаний.
 
 **Daily report rule (с 26.11, усилено 27.11):**  
-Автоматизация «FOCUS daily ops check» (04:30 Kyiv) **не присылает** утренний отчёт владельцу, если всё в порядке (Actions зелёные, запас ≥21 день, 0 rejects, root чистый).  
+Автоматизация «FOCUS daily ops check» (04:30 Kyiv) **не присылает** утренний отчёт владельцу, если всё в порядке.  
 В нормальные дни отвечает только «OK idle…» (notification = off).  
-Полный отчёт владельцу — **только** при аварии, красном Action, низком запасе, leftover-файлах или когда нужно действие владельца.  
-Внутренние файлы (ops/status.md, ops/log.md) обновляются всегда.
+Полный отчёт — только при аварии / NEED. Внутренние ops/status.md + ops/log.md обновляются всегда.
 
 **Правило загрузки в репозиторий (с 29.11.2026):**  
-Grok **никогда** не загружает в репозиторий файлы размером >18 КБ напрямую (это приводит к повреждению). Все файлы >18 КБ загружает только владелец вручную. Мелкие файлы (≤18 КБ) Grok может пушить сам, но предпочтительно тоже через владельца.
+Файлы >18 КБ загружает только владелец вручную.
 
 **Интерфейс GitHub (с 03.12.2026):**  
-У владельца GitHub **только на русском**. Все инструкции Grok по GitHub (меню, кнопки, вкладки, Actions, загрузка файлов, Merge) — **только русскими названиями** интерфейса.  
-Примеры: «Действия», «Все рабочие процессы», «Запустить рабочий процесс», «Код», «Загрузить файлы», «Закоммитить изменения», «Пакетное объединение пинов».  
-Имена самих workflow (Ops report, Daily pins, Autopilot, Check code, Merge pins batch) оставлять как в репозитории.
+У владельца GitHub **только на русском**. Инструкции Grok — русскими названиями меню/кнопок.  
+Имена workflow (Ops report, Daily pins, Autopilot, Check code, Merge pins batch) оставлять как в репо.
 
 ---
 
@@ -37,81 +35,62 @@ Grok **никогда** не загружает в репозиторий фай
 | Продукт | URL | Цена | Статус |
 |---------|-----|------|--------|
 | FOCUS Starter (7 Gentle Days) | https://vivatic.gumroad.com/l/focus-starter | Free | Live, lead-magnet |
-| Soft Structure Printable (3 размера) | https://vivatic.gumroad.com/l/soft-structure-printable | $5 | Live, entry paid |
+| Soft Structure Printable | https://vivatic.gumroad.com/l/soft-structure-printable | $5 | Live, entry paid |
 | FOCUS HTML (one-task) | https://vivatic.gumroad.com/l/seqen | $9 | Live |
-| Soft Structure PRO | (см. storefront) | $29 | Live |
-| Premium / другие | storefront | — | Live |
+| Soft Structure PRO / Premium | storefront | $29+ | Live |
 
-**Приоритет ссылок в пинах (сейчас):**  
-60–70 % новых пинов → free Starter или $5 Soft Structure Printable.  
-Остальное — tips с мягким мостом на free.
+**Приоритет ссылок в пинах:** 60–70 % → free Starter или $5 Soft Structure Printable.
 
-**LINKS fallback в publish.py (с 20.11.2026):**  
-- info: Starter 55 / Soft Structure $5 25 / pages.dev 12 / dwshkr 8  
-- promo: Starter 40 / Soft Structure $5 40 / seqen 12 / pages.dev 8  
-Явная ссылка в CSV всегда побеждает fallback.
-
-Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earnings + payout, чтобы Publish). Mini deferred.
-
-**BF30 закрыт:** окно 08–30.11.2026. После 01.12 код BF30 выключен в Gumroad.  
-Баннеры на сайте скрыты. Favicon сайта виден в Google SERP.
+**BF30 закрыт** (01.12). Баннеры скрыты. Favicon в Google SERP.
 
 ---
 
-## 3. Текущий статус (17.12.2026)
+## 3. Текущий статус (18.12.2026)
 
 **Pinterest / pins.csv**
-- MAX_PER_DAY = **4** (с 06.12.2026)
-- PRIORITY_IDS = **(771, 818)**, PRIORITY_MAX_PER_DAY = **3** — узкоболевые пины (pain → решение → страница Starter) идут вперёд очереди
-- Партия 701–722 уже частично вышла; сейчас приоритет у 771–818
+- Строк: **732**
+- MAX_PER_DAY = **4** (с 06.12)
+- PRIORITY_IDS = **(771, 818)**, PRIORITY_MAX_PER_DAY = **3** — узкоболевые (pain → решение → Starter) вперёд очереди
+- Приоритет 771–818: ~19 published + 2 scheduled + 8 ready + 19 new (уже публикуются)
+- Запас высокий (>21d), lint чистый, root чист
 - CHANNEL_ID: `6aeb6ecfe29c69a17160459d`
-- 10+ досок, altText включён
-- HASHTAGS_MIN=0, HASHTAGS_MAX=4 (снижение до 2 отложено)
-- Root должен быть чист после загрузки пакета
+- HASHTAGS_MIN=0, HASHTAGS_MAX=4
 
 **X (Twitter)**
-- Пауза 07–13.12.2026 (включительно) — завершена
-- С 14.12 снова работает (спокойный режим: ссылка не чаще 1 из 7)
-- Typefully-посты сдвинуты в конец очереди (февраль–март 2027)
+- Пауза 07–13.12 завершена. С 14.12 снова работает (спокойный режим: ссылка не чаще 1 из 7)
+- Typefully сдвинуты на фев–март 2027
 
 **Facebook**
-- Новые engage: style=solid / grad (S242–S265), не чаще 1 из 5 постов (ENGAGE_GAP=4)
-- Старые S230–S241 (style=text, искажённый текст) **не публикуются** (фильтр в choose())
-- Владелец вручную репостит engage-картинки в ADHD-группы (engage-ready.zip)
+- Обычные посты: Buffer + Metricool как раньше
+- **Engage (solid/grad, S242–S265): только вручную владельцем в ADHD-группы**
+  - Картинки генерируются Autopilot (status=ready)
+  - **Автопубликация через Buffer ОТКЛЮЧЕНА** (18.12, правка `choose()` в social_publish.py)
+  - Старые S230–S241 (style=text) тоже не публикуются (фильтр style)
+  - На 18.12: 18 ready с картинками, 6 new (дорисует stock)
 
-**Gumroad**
-- Free Starter downloads: единичные
-- Paid sales: 0
-- Pinterest в источниках почти не виден — главный bottleneck
-
-**Сайт**
-- focus-mini.pages.dev: homepage + /products indexed, Product schema OK, favicon live
-- BF-баннеры скрыты
+**Gumroad:** paid sales = 0; free Starter downloads единичные. Bottleneck = discovery + outbound с Pinterest.
 
 ---
 
-## 4. SEO-правила пинов + lint (обязательно)
+## 4. SEO-правила пинов + lint
 
-Полный файл: `FOCUS-pinterest-seo-rules.md`.  
-Банк ключей v3: `FOCUS-pinterest-keywords-2026-11-27.md`.
+Полный файл: `FOCUS-pinterest-seo-rules.md`. Ключи v3: `FOCUS-pinterest-keywords-2026-11-27.md`.
 
-**Кратко:**
-- **pin_title:** основная поисковая фраза **в начале**.
-- **description:** keyword-first + польза + мягкий CTA.
-- **Hashtags: цель 0–2.** Lint сейчас 0–4.
-- 60–70% пинов на free Starter / $5 Soft Structure.
-- List-формат и **product-mockup** предпочтительны.
-- Описание ≥ 320 знаков.
-- Перед любой новой партией — pre-check против live lint (нет title-echo в description, нет banned scene words laptop/hand/face/phone, уникальные titles).
+- pin_title: поисковая фраза в начале
+- description: keyword-first + польза + мягкий CTA, ≥320 знаков
+- Hashtags: цель 0–2 (lint 0–4)
+- 60–70% на free Starter / $5
+- List-формат + product-mockup
+- Pre-check перед партией: нет title-echo, нет banned scene words (laptop/hand/face/phone), уникальные titles
 
 ---
 
-## 5. Стратегия (актуально 17.12)
+## 5. Стратегия (актуально 18.12)
 
-1. **Pinterest:** 4 пина/день + приоритет узкоболевым (771–818). Измерять saves + outbound по этой когорте отдельно.
-2. **Facebook:** изредка engage solid/grad + ручные репосты владельца в группы.
-3. **X:** после паузы — спокойно, без частых ссылок.
-4. Главная цель — платные продажи. Сейчас bottleneck = discovery + клики с Pinterest.
+1. **Pinterest:** 4/день + приоритет узкоболевым 771–818. Смотреть saves + outbound по этой когорте.
+2. **Facebook engage:** только ручные посты в группы (картинки ready в `images/social/facebook/S24x.jpg`). Не на страницу через Buffer.
+3. **X:** спокойно после паузы.
+4. Цель — платные продажи. Главный рычаг сейчас — pain-пины + ручной engage в группах.
 
 ---
 
@@ -119,32 +98,30 @@ Workflows (email follow-up): Starter workflow в DRAFT (нужно ≥$100 earni
 
 | Файл | Где | Что |
 |------|-----|-----|
-| FOCUS-source-of-truth.md | репо root + artifacts | Единый снимок (этот файл) |
-| FOCUS-pinterest-seo-rules.md | репо + artifacts | Полные SEO-правила |
-| FOCUS-pinterest-keywords-2026-11-27.md | репо / artifacts | Банк ключей v3 |
-| ops/status.md + ops/auto-status.md | **репо** | Живой STATUS / числа |
-| publish.py | репо | MAX_PER_DAY=4, PRIORITY_IDS=(771,818), LINKS, BF-filter |
-| social.py / social_publish.py | репо | solid/grad engage + X_PAUSE + ENGAGE_GAP=4 |
+| FOCUS-source-of-truth.md | репо root | Этот снимок |
+| FOCUS-pinterest-seo-rules.md | репо | SEO-правила |
+| publish.py | репо | MAX_PER_DAY=4, PRIORITY_IDS=(771,818) |
+| social.py / social_publish.py | репо | solid/grad engage; **engage не в Buffer** |
+| ops/status.md + ops/auto-status.md | репо | Живой STATUS |
 
 ---
 
 ## 7. Роли
 
-- **Grok:** партии пинов, SEO, мониторинг, source-of-truth, Automations. Файлы >18 КБ — только через владельца.
+- **Grok:** партии пинов, SEO, мониторинг, source-of-truth, Automations.
 - **Claude:** Metricool + Typefully, external_posts, стратегия/ревью.
-- **Владелец:** только исключения (токены, большие файлы, скриншоты Analytics, ручные репосты engage в группы).
+- **Владелец:** токены, большие файлы, скриншоты Analytics, **ручные engage в группы**.
 
 ---
 
 ## 8. Инструкция для Claude
 
 ```
-Синхронизируй project docs с FOCUS-source-of-truth.md (17.12.2026).
-- MAX_PER_DAY=4, PRIORITY_IDS=(771, 818), PRIORITY_MAX_PER_DAY=3
-- X-пауза 07–13.12 завершена; с 14.12 X работает
-- Facebook engage: solid/grad (S242–S265), ENGAGE_GAP=4
-- Старые S230–S241 не публикуются
-- Главная цель — платные продажи через узкоболевые пины + engage
+Синхронизируй с FOCUS-source-of-truth.md (18.12.2026).
+- MAX_PER_DAY=4, PRIORITY_IDS=(771, 818)
+- Engage solid/grad: картинки генерируются, автопубликация Buffer ВЫКЛ — только ручные посты владельца в группы
+- X-пауза закончилась 13.12
+- pins≈732, stock высокий, Actions зелёные
 ```
 
 ---
