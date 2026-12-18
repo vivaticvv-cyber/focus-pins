@@ -270,9 +270,11 @@ def choose(rows, net, when=None):
         # в окне сначала посты со ссылкой, если ссылка сейчас допустима и в последних постах её не было
         linked = [r for r in bf if (r.get("link_key") or "").strip()] if (net == "x" and phase == "win") else []
         return (linked or bf)[0]
-    eng = [r for r in cands if r.get("kind") == "engage" and (r.get("style") or "").strip() in ("solid", "grad")]
-    if eng and net == "facebook" and since_kind(rows, net, "engage") >= cfg("ENGAGE_GAP"):
-        return eng[0]
+    # engage (solid/grad) НЕ публикуем через Buffer автоматически.
+    # Владелец постит их вручную в ADHD-группы. Картинки генерируются, status=ready остаётся.
+    # eng = [r for r in cands if r.get("kind") == "engage" and (r.get("style") or "").strip() in ("solid", "grad")]
+    # if eng and net == "facebook" and since_kind(rows, net, "engage") >= cfg("ENGAGE_GAP"):
+    #     return eng[0]
     show = [r for r in cands if r.get("kind") == "showcase" and link_ok(r)]
     if show and since_kind(rows, net, "showcase") >= cfg("SHOWCASE_GAP"):
         return show[0]
