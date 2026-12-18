@@ -180,8 +180,126 @@ def badge(img, st, net, layout):
     img.paste(b, (x, y), b)
 
 
+SOLID_COLORS = {"charcoal": "#26292d", "navy": "#1b2a49", "terracotta": "#b5654a", "plum": "#4f2f56",
+                "green": "#2f5d49", "slate": "#3f5170", "teal": "#1f6468", "purple": "#4d3c7c",
+                "gray": "#55504b", "indigo": "#32407d", "brick": "#8e3f34", "cream": "#f4ead8"}
+GRADS = {"sunset": ("#f2546b", "#4b3bd1"), "ocean": ("#1f7a8c", "#1b2a49"), "dusk": ("#6a4c93", "#1d2b53"),
+         "ember": ("#e4572e", "#5b1f3a"), "forest": ("#2f5d49", "#12261f"), "berry": ("#b8336a", "#3a1c5c")}
+ACCENTS = ("#ffd479", "#ffb199", "#9fe3d0", "#c9b8ff")
+
+
+def _words(text):
+    res, acc = [], False
+    for w in text.split():
+        if "[" in w:
+            acc = True
+        res.append((w.replace("[", "").replace("]", ""), acc))
+        if "]" in w:
+            acc = False
+    return res
+
+
+def _wrap(words, font, d, maxw):
+    lines, cur, curw = [], [], 0
+    sp = d.textlength(" ", font=font)
+    for w, a in words:
+        ww = d.textlength(w, font=font)
+        if cur and curw + sp + ww > maxw:
+            lines.append(cur); cur, curw = [], 0
+        curw += (sp if cur else 0) + ww
+        cur.append((w, a))
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _draw_center(d, lines, font, cx, y, lh, fill, accent):
+    sp = d.textlength(" ", font=font)
+    for ln in lines:
+        tw = sum(d.textlength(w, font=font) for w, _ in ln) + sp * (len(ln) - 1)
+        x = cx - tw / 2
+        for w, a in ln:
+            d.text((x, y), w, font=font, fill=accent if a else fill)
+            x += d.textlength(w, font=font) + sp
+        y += lh
+    return y
+
+
+def make_solid(row, idx, out_path):
+    """Однотонная/градиентная карточка с вопросом (style=solid|grad), без нейросети.
+    hook: первая строка — вопрос ([слово] = акцентный цвет); строки после неё — варианты ответа;
+    часть после '||' — маленькая подпись под линией."""
+    net = row["network"]
+    W, H = NET[net]["w"], NET[net]["h"]
+    scene = (row.get("scene_prompt") or "").lower()
+    if (row.get("style") or "").strip() == "grad":
+        k = next((k for k in GRADS if k in scene), list(GRADS)[idx % len(GRADS)])
+        c1, c2 = (G.hex2rgb(h) for h in GRADS[k])
+        img = Image.new("RGB", (W, H))
+        px = img.load()
+        for yy in range(H):
+            for xx in range(W):
+                t = (xx / W * 0.35 + yy / H * 0.65)
+                px[xx, yy] = tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
+        name = f"grad/{k}"
+        bg = tuple((c1[i] + c2[i]) // 2 for i in range(3))
+    else:
+        k = next((k for k in SOLID_COLORS if k in scene), list(SOLID_COLORS)[idx % 11])
+        bg = G.hex2rgb(SOLID_COLORS[k])
+        img = Image.new("RGB", (W, H), bg)
+        name = f"solid/{k}"
+    light = G.lum(bg) > 170
+    fill = (38, 38, 38) if light else (255, 250, 240)
+    accent = G.hex2rgb("#a8432f") if light else G.hex2rgb(ACCENTS[idx % len(ACCENTS)])
+    d = ImageDraw.Draw(img, "RGBA")
+    skey = G.STYLE_ORDER[0]
+    fkey = G.STYLES[skey]["fonts"][0]
+    hook = (row.get("hook") or "").strip()
+    sub = ""
+    if "||" in hook:
+        hook, sub = (x.strip() for x in hook.split("||", 1))
+    parts = [p.strip() for p in hook.split("\n") if p.strip()]
+    title, opts = parts[0], parts[1:]
+    maxw = W - 190
+    size = 118 if len(title.split()) <= 8 else 98 if len(title.split()) <= 14 else 84
+    while True:
+        fnt = G.get_font(fkey, size)
+        lines = _wrap(_words(title), fnt, d, maxw)
+        if len(lines) <= (5 if not opts else 4) or size <= 56:
+            break
+        size -= 6
+    lh = int(size * 1.22)
+    osz = int(size * 0.62)
+    while opts:
+        ofnt = G.get_font(fkey, osz)
+        wrapped = [_wrap(_words(o), ofnt, d, maxw) for o in opts]
+        nlines = sum(len(w) for w in wrapped)
+        if osz <= 40 or lh * len(lines) + nlines * osz * 1.3 + 40 + len(opts) * 14 < H * 0.66:
+            break
+        osz -= 4
+    olh = int(osz * 1.3) if opts else 0
+    sfnt = G.get_font(fkey, 40) if sub else None
+    total = lh * len(lines) + (40 + olh * nlines + 14 * len(opts) if opts else 0) + (70 + 48 if sub else 0)
+    y = (H - total) // 2 - 30
+    y = _draw_center(d, lines, fnt, W // 2, y, lh, fill, accent)
+    if opts:
+        y += 40
+        for wl in wrapped:
+            y = _draw_center(d, wl, ofnt, W // 2, y, olh, fill, accent) + 14
+    if sub:
+        y += 40
+        d.line([(W // 2 - 150, y), (W // 2 + 150, y)], fill=fill + (120,), width=3)
+        y += 30
+        _draw_center(d, _wrap(_words(sub.upper()), sfnt, d, maxw - 100), sfnt, W // 2, y, 52, fill, fill)
+    badge(img, G.STYLES[skey], net, "center")
+    img.save(out_path, "JPEG", quality=90, optimize=True)
+    return "solid", name
+
+
 def make_image(row, idx, state, out_path):
     net = row["network"]
+    if (row.get("style") or "").strip() in ("solid", "grad"):
+        return make_solid(row, idx, out_path)
     skey = pick_style(row, idx)
     layout = (row.get("layout") or "").strip()
     if layout not in NET[net]["layouts"]:
@@ -259,8 +377,9 @@ def lint(rows):
             m.append("network должен быть facebook или x")
         else:
             hook_words = len((r.get("hook") or "").split())
-            if hook_words > NET[net]["hook_words"]:
-                m.append(f"надпись {hook_words} слов (максимум {NET[net]['hook_words']})")
+            lim = 40 if r.get("kind") == "engage" else NET[net]["hook_words"]
+            if hook_words > lim:
+                m.append(f"надпись {hook_words} слов (максимум {lim})")
         t = (r.get("text") or "").strip()
         tags = [w for w in t.split() if w.startswith("#")]
         if len(tags) > 2:
@@ -272,8 +391,9 @@ def lint(rows):
         if net == "facebook":
             if "http" in t:
                 m.append("в теле поста Facebook не должно быть ссылки (она идёт в первый комментарий)")
-            if not (180 <= len(t) <= 700):
-                m.append(f"текст {len(t)} симв. (нужно 180–700)")
+            tmin = 20 if r.get("kind") == "engage" else 180
+            if not (tmin <= len(t) <= 700):
+                m.append(f"текст {len(t)} симв. (нужно {tmin}–700)")
         if t in seen:
             m.append(f"текст совпадает со строкой {seen[t]}")
         seen.setdefault(t, r["id"])

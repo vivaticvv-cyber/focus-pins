@@ -60,6 +60,7 @@ CONFIG = dict(
     HASHTAGS_MAX=2,
     SKIP_BUSY_DAYS=True,     # в дни, когда у сети уже есть пост Metricool/Typefully, Buffer не публикует
     # Пауза X (Twitter) из‑за предупреждения о видимости. До этой даты (включительно) X не планируем.
+    ENGAGE_GAP=4,            # kind=engage (style solid/grad): не чаще 1 из 5 постов Facebook через Buffer
     X_PAUSE_UNTIL="2026-12-13",  # 07–13.12.2026 = 1 неделя с 07.12; с 14.12 снова можно
 )
 CSV = "social.csv"
@@ -269,11 +270,14 @@ def choose(rows, net, when=None):
         # в окне сначала посты со ссылкой, если ссылка сейчас допустима и в последних постах её не было
         linked = [r for r in bf if (r.get("link_key") or "").strip()] if (net == "x" and phase == "win") else []
         return (linked or bf)[0]
+    eng = [r for r in cands if r.get("kind") == "engage" and (r.get("style") or "").strip() in ("solid", "grad")]
+    if eng and net == "facebook" and since_kind(rows, net, "engage") >= cfg("ENGAGE_GAP"):
+        return eng[0]
     show = [r for r in cands if r.get("kind") == "showcase" and link_ok(r)]
     if show and since_kind(rows, net, "showcase") >= cfg("SHOWCASE_GAP"):
         return show[0]
     for r in cands:
-        if r.get("kind") != "showcase" and not bf_kind(r) and link_ok(r):
+        if r.get("kind") not in ("showcase", "engage") and not bf_kind(r) and link_ok(r):
             return r
     return show[0] if show else None
 
@@ -307,8 +311,9 @@ def validate(r, root=".", when=None):
     if net == "x" and x_length(text) > cfg("X_LIMIT"):
         errs.append(f"текст X {x_length(text)} симв. > {cfg('X_LIMIT')}")
     if net == "facebook":
-        if not cfg("FB_TEXT_MIN") <= len(text) <= cfg("FB_TEXT_MAX"):
-            errs.append(f"текст Facebook {len(text)} симв. (нужно {cfg('FB_TEXT_MIN')}–{cfg('FB_TEXT_MAX')})")
+        tmin = 20 if r.get("kind") == "engage" else cfg("FB_TEXT_MIN")
+        if not tmin <= len(text) <= cfg("FB_TEXT_MAX"):
+            errs.append(f"текст Facebook {len(text)} симв. (нужно {tmin}–{cfg('FB_TEXT_MAX')})")
         if "http" in text:
             errs.append("ссылка в теле поста Facebook (она должна быть только в первом комментарии)")
     tags = [w for w in (r.get("text") or "").split() if w.startswith("#")]
