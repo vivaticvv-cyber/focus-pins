@@ -1,4 +1,4 @@
-# Auto status (ops_report.py) — 2026-12-22 12:00 UTC
+# Auto status (ops_report.py) — 2026-12-23 01:42 UTC
 
 ## Pinterest (pins.csv)
 - Строк 732: new 224, published 467, ready 39, scheduled 2
@@ -11,7 +11,7 @@
 
 ## Facebook/X (social.csv)
 - S (Facebook, Buffer): ready 44 (без картинки: 0), new 0, scheduled/published 20, expired 6
-- SX (X, Buffer): ready 36 (без картинки: 0), new 0, scheduled/published 36, expired 9
+- SX (X, Buffer): ready 35 (без картинки: 0), new 0, scheduled/published 37, expired 9
 - M (Facebook, Metricool): ready 60 (без картинки: 0), new 0, scheduled/published 0
 
 ## Партии
@@ -19,7 +19,9 @@
 - Отклонённых строк нет
 
 ## Последние запуски Actions
-- 12-22T11:59 Ops report: in_progress
+- 12-23T01:42 Ops report: in_progress
+- 12-23T01:41 Autopilot: success
+- 12-22T11:59 Ops report: success
 - 12-22T10:38 Ops report: success
 - 12-22T10:38 Daily pins: success
 - 12-22T09:36 Ops report: success
@@ -27,5 +29,3 @@
 - 12-22T03:19 Ops report: success
 - 12-22T03:18 Daily pins: success
 - 12-22T02:51 Ops report: success
-- 12-22T02:50 Autopilot: success
-- 12-21T12:15 Ops report: success
