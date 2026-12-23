@@ -1,9 +1,9 @@
-# Auto status (ops_report.py) — 2026-12-23 01:42 UTC
+# Auto status (ops_report.py) — 2026-12-23 02:16 UTC
 
 ## Pinterest (pins.csv)
-- Строк 732: new 224, published 467, ready 39, scheduled 2
-- Неопубликованных информационных (new+ready): 157; хватит до >2027-01-14; до 2027-01-14 докупить ≈ 0
-- Неопубликованных промо (new+ready): 106; хватит до >2027-01-14; до 2027-01-14 докупить ≈ 0
+- Строк 732: new 220, published 469, ready 39, scheduled 4
+- Неопубликованных информационных (new+ready): 154; хватит до >2027-01-14; до 2027-01-14 докупить ≈ 0
+- Неопубликованных промо (new+ready): 105; хватит до >2027-01-14; до 2027-01-14 докупить ≈ 0
 - Запас информационных: 999 дн. → в норме
 - lint pins.csv: замечаний нет
 - Строк new со сдвинутыми колонками (служебные поля заполнены): 0
@@ -19,7 +19,9 @@
 - Отклонённых строк нет
 
 ## Последние запуски Actions
-- 12-23T01:42 Ops report: in_progress
+- 12-23T02:16 Ops report: in_progress
+- 12-23T02:15 Daily pins: success
+- 12-23T01:42 Ops report: success
 - 12-23T01:41 Autopilot: success
 - 12-22T11:59 Ops report: success
 - 12-22T10:38 Ops report: success
@@ -27,5 +29,3 @@
 - 12-22T09:36 Ops report: success
 - 12-22T09:36 Autopilot: success
 - 12-22T03:19 Ops report: success
-- 12-22T03:18 Daily pins: success
-- 12-22T02:51 Ops report: success
