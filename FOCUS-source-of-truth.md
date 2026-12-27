@@ -1,6 +1,6 @@
 # FOCUS — Source of Truth (единый актуальный снимок проекта)
 
-**Обновлено:** 18 декабря 2026, ~15:05 EET (Grok — engage manual-only + package live)  
+**Обновлено:** 27 декабря 2026 (Grok — X off, Instagram channel added, reels/carousels TZ started)  
 **Назначение:** единый источник правды для Grok и Claude.  
 Claude: при получении этого файла или ссылки на него в репозитории — синхронизируй свои project docs / memory / handoff с ним. Не спрашивай владельца то, что уже здесь. При расхождении приоритет у этого файла + живой `ops/status.md` / `ops/auto-status.md` в репо.
 
@@ -45,30 +45,33 @@ Claude: при получении этого файла или ссылки на
 
 ---
 
-## 3. Текущий статус (18.12.2026)
+## 3. Текущий статус (27.12.2026)
 
 **Pinterest / pins.csv**
-- Строк: **732**
-- MAX_PER_DAY = **4** (с 06.12)
-- PRIORITY_IDS = **(771, 818)**, PRIORITY_MAX_PER_DAY = **3** — узкоболевые (pain → решение → Starter) вперёд очереди
-- Приоритет 771–818: ~19 published + 2 scheduled + 8 ready + 19 new (уже публикуются)
-- Запас высокий (>21d), lint чистый, root чист
+- Строк: **732** (последнее известное)
+- MAX_PER_DAY = **4**
+- PRIORITY_IDS = **(771, 818)**, PRIORITY_MAX_PER_DAY = **3**
 - CHANNEL_ID: `6aeb6ecfe29c69a17160459d`
 - HASHTAGS_MIN=0, HASHTAGS_MAX=4
 
-**X (Twitter)**
-- Пауза 07–13.12 завершена. С 14.12 снова работает (спокойный режим: ссылка не чаще 1 из 7)
-- Typefully сдвинуты на фев–март 2027
+**X (Twitter) — ОТКЛЮЧЁН 27.12.2026**
+- Канал в Buffer отключён владельцем, освобождён под Instagram.
+- `social_publish.py`: X убран из CHANNELS, X_PAUSE_UNTIL=2099-12-31.
+- Строки SX в social.csv **сохранены** (не удаляем).
+- Typefully на X не трогаем.
+
+**Instagram**
+- Аккаунт: https://www.instagram.com/vivatic.studio (Business)
+- Channel ID в Buffer: **`6b2fd9eb01be4a856c0972da`**
+- Добавлен в `social_publish.py` CHANNELS.
+- Автопубликация **ВЫКЛЮЧЕНА** (PATTERN почти 0, START в будущем). Ждём 3 образца (карусель + 2 рилса) по ТЗ.
 
 **Facebook**
 - Обычные посты: Buffer + Metricool как раньше
-- **Engage (solid/grad, S242–S265): только вручную владельцем в ADHD-группы**
-  - Картинки генерируются Autopilot (status=ready)
-  - **Автопубликация через Buffer ОТКЛЮЧЕНА** (18.12, правка `choose()` в social_publish.py)
-  - Старые S230–S241 (style=text) тоже не публикуются (фильтр style)
-  - На 18.12: 18 ready с картинками, 6 new (дорисует stock)
+- **Engage (solid/grad): только вручную владельцем в ADHD-группы**
+  - Автопубликация через Buffer ОТКЛЮЧЕНА
 
-**Gumroad:** paid sales = 0; free Starter downloads единичные. Bottleneck = discovery + outbound с Pinterest.
+**Gumroad:** paid sales = 0. Bottleneck = discovery.
 
 ---
 
@@ -117,11 +120,12 @@ Claude: при получении этого файла или ссылки на
 ## 8. Инструкция для Claude
 
 ```
-Синхронизируй с FOCUS-source-of-truth.md (18.12.2026).
+Синхронизируй с FOCUS-source-of-truth.md (27.12.2026).
 - MAX_PER_DAY=4, PRIORITY_IDS=(771, 818)
-- Engage solid/grad: картинки генерируются, автопубликация Buffer ВЫКЛ — только ручные посты владельца в группы
-- X-пауза закончилась 13.12
-- pins≈732, stock высокий, Actions зелёные
+- Engage solid/grad: только ручные посты владельца в группы (Buffer OFF)
+- X (Twitter) ОТКЛЮЧЁН в Buffer и в social_publish.py (канал под Instagram)
+- Instagram Channel ID 6b2fd9eb01be4a856c0972da добавлен, автопубликация OFF
+- Следующий шаг: 3 образца (карусель + 2 рилса) по ТЗ Claude
 ```
 
 ---

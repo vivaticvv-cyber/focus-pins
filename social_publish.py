@@ -1,4 +1,4 @@
-"""FOCUS social: планирование постов Facebook и X в Buffer (по social.csv).
+"""FOCUS social: планирование постов Facebook (и подготовка Instagram) в Buffer (по social.csv).
 
 Запуск:
   python social_publish.py              обычный: запланировать в Buffer посты текущего дня (Киев)
@@ -7,16 +7,15 @@
   python social_publish.py --lint       проверка готовых строк social.csv без обращения к Buffer
   python social_publish.py --plan [N]   план по дням и примерное время публикации на N дней (по умолчанию 30)
 
-Дополняет Metricool (Facebook) и Typefully (X), а не заменяет их: их запланированные посты перечислены в
+X (Twitter) отключён с 27.12.2026: канал освобождён под Instagram. Строки SX в social.csv сохранены.
+Instagram канал добавлен (ID 6b2fd9eb01be4a856c0972da), но автопубликация пока ВЫКЛЮЧЕНА
+(ждём образцы каруселей/рилсов по ТЗ). Публикация только Facebook.
+
+Дополняет Metricool (Facebook), а не заменяет его: запланированные посты Metricool перечислены в
 external_posts.csv (network, datetime, source). В дни, где у сети уже есть такой пост, Buffer не публикует.
-Файл надо обновлять по живому расписанию Metricool/Typefully (раз в неделю).
 
-Время: окна заданы в поясе США (America/New_York) — переход на зимнее время в США (1 нояб.) и в Европе (25 окт.)
-учитывается сам. Минуты случайные (не кратны 5), час не повторяет часы предыдущих постов этой сети, поэтому
-расписание выглядит как у человека. Для одного дня время детерминированно (план и боевой запуск совпадают).
-
-Правила: Facebook — ссылки в теле поста нет, ссылка только в первом комментарии (колонка first_comment, токен {link});
-X — ссылка в тексте не чаще чем в 1 из LINK_GAP_X постов; ссылки и код BF30 строит social.build_link.
+Время: окна заданы в поясе США (America/New_York). Минуты случайные, час не повторяет предыдущие.
+Правила: Facebook — ссылка только в первом комментарии (first_comment + {link}).
 Картинки: колонка image (images/social/...), строки со status=ready.
 """
 import csv
@@ -33,16 +32,23 @@ import social as S
 
 CONFIG = dict(
     ORG_ID=P.CONFIG["ORG_ID"],
-    CHANNELS={"facebook": "6ac9c9376a5c39ccb66d4b86", "x": "6ac9c83c6a5c39ccb66d328e"},
+    # X отключён 27.12.2026 (канал освобождён под Instagram). Instagram пока только зарегистрирован — автопостинг OFF.
+    CHANNELS={
+        "facebook": "6ac9c9376a5c39ccb66d4b86",
+        "instagram": "6b2fd9eb01be4a856c0972da",
+    },
     QUEUE_LIMIT=10,
-    # Начало публикации через Buffer; можно переопределить переменными репозитория FB_START / X_START.
-    START={"facebook": "2026-10-16", "x": "2026-10-16"},
+    # Начало публикации через Buffer; можно переопределить переменными репозитория FB_START / IG_START.
+    START={"facebook": "2026-10-16", "instagram": "2027-01-15"},  # IG старт в будущем — пока 0 постов
     # (период в днях, номера дней периода, в которые публикуем)
-    PATTERN={"facebook": (3, (0,)), "x": (1, (0,))},   # Facebook: Buffer каждый 3-й день (остальные дни — Metricool); X: каждый день, кроме дней Typefully (SKIP_BUSY_DAYS по external_posts.csv)
-    # Часы публикации по времени США (Восток) -> вес. Будни: утро и обед/после обеда; выходные — только середина дня.
+    PATTERN={
+        "facebook": (3, (0,)),          # Buffer каждый 3-й день (остальные — Metricool)
+        "instagram": (999, (0,)),       # почти никогда (автопубликация OFF до образцов)
+    },
+    # Часы публикации по времени США (Восток) -> вес.
     HOURS_ET={
         "facebook": {8: 3, 9: 5, 10: 5, 11: 3, 12: 6, 13: 5, 14: 5, 15: 3, 16: 1},
-        "x": {8: 3, 9: 4, 10: 3, 11: 4, 12: 6, 13: 6, 14: 5, 15: 3},
+        "instagram": {9: 4, 11: 5, 13: 5, 15: 4, 18: 3},  # заготовка на будущее
     },
     WEEKEND_HOURS_ET=(10, 11, 12, 13, 14),
     MIN_GAP_MIN=120,
@@ -61,7 +67,7 @@ CONFIG = dict(
     SKIP_BUSY_DAYS=True,     # в дни, когда у сети уже есть пост Metricool/Typefully, Buffer не публикует
     # Пауза X (Twitter) из‑за предупреждения о видимости. До этой даты (включительно) X не планируем.
     ENGAGE_GAP=4,            # kind=engage (style solid/grad): не чаще 1 из 5 постов Facebook через Buffer
-    X_PAUSE_UNTIL="2027-01-15",  # временная пауза из-за Buffer FORBIDDEN на X канал; владелец проверит токен/доступ
+    X_PAUSE_UNTIL="2099-12-31",  # X канал отключён 27.12.2026 навсегда (освобождён под Instagram)
 )
 CSV = "social.csv"
 EXTERNAL = "external_posts.csv"
@@ -120,8 +126,9 @@ def load_external(path=None):
 
 # ------------------------------------------------------------------ план по дням и время
 def net_start(net):
-    v = (os.environ.get("FB_START" if net == "facebook" else "X_START") or "").strip()
-    return date.fromisoformat(v or cfg("START")[net])
+    env_map = {"facebook": "FB_START", "instagram": "IG_START", "x": "X_START"}
+    v = (os.environ.get(env_map.get(net, "FB_START")) or "").strip()
+    return date.fromisoformat(v or cfg("START").get(net, "2026-10-16"))
 
 
 def posts_for_day(net, day, external=None):
@@ -364,102 +371,190 @@ def create_social(client, *, net, text, first_comment, image_rel, due_utc, use_f
 
 
 def fetch_scheduled(client, channel_id):
-    q = ("query { posts(first: 50, input: {organizationId: %s, sort: [{field: dueAt, direction: ASC}], filter: {channelIds: [\"%s\"], statuses: [scheduled]}}) { edges { node { id dueAt } } } }" % (cfg("ORG_ID"), channel_id))
+    q = ("query { posts(first: 50, input: {organizationId: %s, sort: [{field: dueAt, direction: asc}], "
+         "filter: {status: [scheduled], channelIds: [%s]}}) { edges { node { id text dueAt } } } }"
+         % (json.dumps(cfg("ORG_ID")), json.dumps(channel_id)))
     data = client.graphql(q)
-    posts = data.get("posts", {}).get("edges", [])
-    return [e["node"] for e in posts]
+    return [e["node"] for e in ((data.get("posts") or {}).get("edges") or [])]
 
 
 def check_connection(client):
-    """Проверка токена и каналов. Возвращает True если всё ок."""
-    try:
-        data = client.graphql("query { me { id name } }")
-        me = data.get("me")
-        if not me:
-            print("::error::Не удалось получить me")
-            return False
-        print(f"OK: {me.get('name')} ({me.get('id')})")
-        for net, cid in cfg("CHANNELS").items():
-            posts = fetch_scheduled(client, cid)
-            print(f"{net}: {len(posts)} scheduled")
-        return True
-    except Exception as e:
-        print(f"::error:: {e}")
-        return False
+    ok = True
+    for net, cid in cfg("CHANNELS").items():
+        q = ("query { channel(input: {id: %s}) { id name service isDisconnected isQueuePaused } }"
+             % json.dumps(cid))
+        ch = client.graphql(q).get("channel")
+        if not ch:
+            print(f"::error::канал {net} не найден (проверьте id {cid})")
+            ok = False
+            continue
+        print(f"{net}: {ch.get('name')} [{ch.get('service')}]  отключён: {ch.get('isDisconnected')}  "
+              f"очередь на паузе: {ch.get('isQueuePaused')}")
+        if ch.get("isDisconnected"):
+            print(f"::error::Канал {net} отключён в Buffer — переподключите")
+            ok = False
+        if ch.get("isQueuePaused"):
+            print(f"::error::Очередь канала {net} на паузе")
+            ok = False
+        print(f"  в очереди: {len(fetch_scheduled(client, cid))} из {cfg('QUEUE_LIMIT')}")
+    return ok
 
 
-def run(mode, client=None):
-    rows, header = load()
+# ------------------------------------------------------------------ основной запуск
+def run(mode="run", now=None, client=None, csv_path=CSV, root=".", rng=None, url_ok=None):
+    dry = mode == "dry-run"
+    now = now or P.now_kyiv()
+    url_ok = url_ok or P.url_reachable
+    rows, header = load(csv_path)
     external = load_external()
-    today = P.now_kyiv()
-    d = today.date()
-    planned = 0
+    red = False
+    today = now.date()
+
+    if P.mark_published(rows, now) and not dry:
+        save(rows, header, csv_path)
+
     for net in cfg("CHANNELS"):
-        if net == "x" and x_paused(today.date()):
-            print(f"[{net}] пауза до {cfg('X_PAUSE_UNTIL')} включительно — сегодня не публикуем")
+        if net == "x" and x_paused(today):
+            print(f"[x] пауза до {cfg('X_PAUSE_UNTIL')} — пропуск сети")
             continue
-        n = posts_for_day(net, d, external)
-        if not n:
+        plan = posts_for_day(net, today, external)
+        why = ""
+        if plan == 0:
+            busy = any(d.date() == today for d in external.get(net, ()))
+            why = " (в этот день уже есть пост Metricool/Typefully)" if busy else \
+                  f" (старт {net_start(net)}, день вне шаблона)"
+        print(f"[{net}] {today}: по плану постов {plan}{why}")
+        if plan == 0:
             continue
-        chosen = choose(rows, net, today)
-        if not chosen:
-            print(f"[{net}] нет подходящего ready поста")
+        remote = None
+        if client is not None:
+            try:
+                remote = fetch_scheduled(client, cfg("CHANNELS")[net])
+            except P.BufferAuthError:
+                raise
+            except P.BufferError as e:
+                print(f"::warning::[{net}] не удалось прочитать очередь Buffer ({e}); продолжаю без сверки")
+        if remote:
+            by_text = {(p.get("text") or "").strip(): p for p in remote}
+            for r in rows:
+                if r["network"] != net or status(r) != "ready":
+                    continue
+                t = (r.get("text") or "").strip()
+                hit = next((p for tx, p in by_text.items() if tx == t or tx.startswith(t + " http")), None)
+                if hit:
+                    due = P.parse_dt(hit.get("dueAt"))
+                    r.update(status="scheduled", post_id=hit["id"],
+                             scheduled_at=due.isoformat(timespec="minutes") if due else "")
+                    print(f"Подхвачен уже запланированный пост {r['id']} ({hit['id']})")
+            if not dry:
+                save(rows, header, csv_path)
+
+        taken = [d for r in rows if r["network"] == net and status(r) in ("scheduled", "published")
+                 for d in [P.parse_dt(r.get("scheduled_at"))] if d and d.date() == today]
+        if len(taken) >= plan:
+            print(f"[{net}] на сегодня уже всё запланировано ({len(taken)}/{plan}).")
             continue
-        errs = validate(chosen)
-        if errs:
-            print(f"[{net}] {chosen['id']} ошибки: {errs}")
+        queued = len(remote) if remote is not None else 0
+        if queued >= cfg("QUEUE_LIMIT"):
+            print(f"::error::[{net}] очередь Buffer заполнена: {queued} из {cfg('QUEUE_LIMIT')}")
+            red = True
             continue
-        when = make_time(net, d, today, [], random.Random(f"social-{net}-{d.isoformat()}"),
-                         recent_hours(net, rows, external, today))
+        day_rng = rng or random.Random(f"social-{net}-{today.isoformat()}")
+        when = make_time(net, today, now, taken, day_rng, recent_hours(net, rows, external, now + timedelta(days=1)))
         if not when:
-            print(f"[{net}] не удалось выбрать время")
+            print(f"::warning::[{net}] в оставшуюся часть окна публикации поста не поместить")
             continue
-        text, fc = compose_text(chosen, when)
-        due_utc = when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if mode == "dry-run":
-            print(f"[{net}] would post {chosen['id']} at {when} ({due_utc})")
-            planned += 1
+        r = choose(rows, net, when)
+        if not r:
+            # Пауза X или сеть без готовых строк (instagram пока без контента) — не авария
+            if net == "x" and x_paused(today):
+                print(f"[{net}] пауза до {cfg('X_PAUSE_UNTIL')} включительно — сегодня не публикуем")
+                continue
+            if net == "instagram":
+                print(f"[{net}] автопубликация выключена (нет готовых строк content) — пропуск")
+                continue
+            print(f"::error::[{net}] нет готовых строк (status=ready) с подходящим видом/ссылкой — "
+                  f"пополните social.csv и запустите «Social images»")
+            red = True
+            continue
+        errs = validate(r, root, when)
+        if errs:
+            print(f"::error::[{net}] строка {r['id']} пропущена: {'; '.join(errs)}")
+            red = True
+            continue
+        text, fc = compose_text(r, when)
+        line = f"{net:8} {r['id']:>6} [{r.get('kind')}] {when:%H:%M} Киев = {when.astimezone(ET):%H:%M} ET"
+        if dry:
+            print("DRY  " + line + f"\n     текст: {text[:90]}…" + (f"\n     1-й комментарий: {fc}" if fc else ""))
+            continue
+        url = image_url(r["image"])
+        if not url_ok(url):
+            print(f"::error::[{net}] {r['id']}: картинка недоступна по {url} (закоммичена ли она?)")
+            red = True
             continue
         try:
-            post_id, due = create_social(client, net=net, text=text, first_comment=fc,
-                                         image_rel=chosen["image"], due_utc=due_utc)
-            chosen["status"] = "scheduled"
-            chosen["scheduled_at"] = due or due_utc
-            chosen["buffer_id"] = post_id
-            save(rows, header)
-            print(f"[{net}] scheduled {chosen['id']} -> {post_id}")
-            planned += 1
-        except Exception as e:
-            print(f"[{net}] error {chosen['id']}: {e}")
-    return 0 if planned or mode == "dry-run" else 0
+            post_id, _ = create_social(client, net=net, text=text, first_comment=fc,
+                                       image_rel=r["image"], due_utc=P.to_utc_z(when))
+        except P.BufferError as e:
+            msg = str(e)
+            # Free-план Buffer: first comment — платная фича. Не валим весь job.
+            if net == "facebook" and fc and ("first comment" in msg.lower() or "paid plan" in msg.lower()
+                                              or "upgrade" in msg.lower() or "InvalidInput" in msg):
+                print(f"::warning::[{net}] Buffer Free: first comment недоступен ({e}). "
+                      f"Публикую {r['id']} без первого комментария (ссылка не уйдёт в FB).")
+                try:
+                    post_id, _ = create_social(client, net=net, text=text, first_comment="",
+                                               image_rel=r["image"], due_utc=P.to_utc_z(when),
+                                               use_first_comment=False)
+                except P.BufferError as e2:
+                    print(f"::error::[{net}] Buffer (без first comment): {e2}. Останавливаюсь; уже запланированное сохранено.")
+                    save(rows, header, csv_path)
+                    return 1
+            else:
+                print(f"::error::[{net}] Buffer: {e}. Останавливаюсь; уже запланированное сохранено.")
+                save(rows, header, csv_path)
+                return 1
+        r.update(status="scheduled", scheduled_at=when.isoformat(timespec="minutes"), post_id=post_id)
+        save(rows, header, csv_path)
+        print("OK   " + line + f"  (post {post_id})")
+    return 1 if red else 0
 
 
-def lint():
-    rows, _ = load()
-    errs = 0
+# ------------------------------------------------------------------ lint и plan
+def lint(csv_path=CSV, root="."):
+    rows, _ = load(csv_path)
+    bad = ready = 0
+    when = datetime(2026, 11, 2, 12, 0, tzinfo=P.kyiv())
     for r in rows:
-        if P.status(r) != "ready":
+        if status(r) != "ready":
             continue
-        e = validate(r)
-        if e:
-            print(f"{r['id']}: {e}")
-            errs += 1
-    print(f"ready с замечаниями: {errs}")
-    return 1 if errs else 0
+        ready += 1
+        msgs = validate(r, root, when)
+        if msgs:
+            bad += 1
+            print(f"{r['id']}: " + "; ".join(msgs))
+    left = {n: sum(1 for r in rows if r["network"] == n and status(r) == "ready") for n in cfg("CHANNELS")}
+    new = {n: sum(1 for r in rows if r["network"] == n and status(r) == "new") for n in cfg("CHANNELS")}
+    parts = ", ".join(f"{n} {left.get(n,0)}" for n in cfg("CHANNELS"))
+    parts_new = ", ".join(f"{n} {new.get(n,0)}" for n in cfg("CHANNELS"))
+    print(f"Готовых строк: {ready} ({parts}); ждут картинок: ({parts_new}); с замечаниями: {bad}")
+    return 1 if bad else 0
 
 
 def print_plan(days=30):
     external = load_external()
     today = P.now_kyiv()
-    d0 = min(net_start(n) for n in cfg("CHANNELS"))
+    nets = list(cfg("CHANNELS"))
+    d0 = min(net_start(n) for n in nets)
     d0 = max(d0, today.date())
-    print("дата         Facebook                          X       (B = Buffer, время Киев/ET; m, t = Metricool, Typefully)")
-    tot = {n: 0 for n in cfg("CHANNELS")}
-    chron = {n: list(external.get(n, [])) for n in cfg("CHANNELS")}
+    header = "дата         " + "  ".join(f"{n:<20}" for n in nets) + "  (B = Buffer)"
+    print(header)
+    tot = {n: 0 for n in nets}
+    chron = {n: list(external.get(n, [])) for n in nets}
     for i in range(days):
         d = d0 + timedelta(days=i)
         cells = []
-        for net in ("facebook", "x"):
+        for net in nets:
             c = ""
             if posts_for_day(net, d, external):
                 prev = sorted(x for x in chron[net] if x.date() < d)[-cfg("RECENT_HOURS_N"):]
@@ -471,10 +566,10 @@ def print_plan(days=30):
                 tot[net] += 1
             ext = [e for e in external.get(net, []) if e.date() == d]
             if ext:
-                c += (" " if c else "") + ("m" if net == "facebook" else "t") + f" {ext[0]:%H:%M}"
+                c += (" " if c else "") + ("m" if net == "facebook" else "ext") + f" {ext[0]:%H:%M}"
             cells.append(c)
-        print(f"{d} {d:%a}  {cells[0]:<32} {cells[1]}")
-    print(f"Всего за {days} дн. через Buffer: Facebook {tot['facebook']}, X {tot['x']}")
+        print(f"{d} {d:%a}  " + "  ".join(f"{c:<20}" for c in cells))
+    print("Всего за %d дн. через Buffer: " % days + ", ".join(f"{n} {tot[n]}" for n in nets))
 
 
 def main(argv):
