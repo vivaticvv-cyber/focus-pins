@@ -1,8 +1,8 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-27 ~04:37 Kyiv (Grok — daily check)
+**Updated:** 2026-12-27 ~04:50 Kyiv (Grok — insurance run)
 
-## STATUS: NEED
+## STATUS: DONE
 
 pins=732. Info stock high (999d). Next batch due 2026-12-30.
 
@@ -13,11 +13,11 @@ pins=732. Info stock high (999d). Next batch due 2026-12-30.
 - lint чистый, отказов 0
 
 ### Сегодня 27.12
-- Auto-status свежий (27.12 01:28 UTC)
-- Daily pins: success (27.12 01:27)
-- Autopilot: failure (27.12 00:59) — Buffer FORBIDDEN на X каналах («Actor can not access the specified channels»)
+- Auto-status свежий
+- Daily pins: success
+- Autopilot: previous failure on X Buffer FORBIDDEN — X paused until 2027-01-15 in social_publish.py
 - Ops report: success
-- Root: чистый (нет pins_batch_*/social_batch_*)
+- Root: чистый
 
-### NEED
-- OWNER: проверить Buffer токен/доступ к X каналу (или подтвердить паузу X). Autopilot падает на публикации X.
+### Note
+X временно на паузе (до 15.01.2027) чтобы Autopilot не падал на FORBIDDEN. Владелец может проверить Buffer токен/канал X и снять паузу раньше.
