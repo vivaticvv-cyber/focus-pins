@@ -1,24 +1,24 @@
 # FOCUS ops status
 
-**Updated:** 2026-12-27 ~06:50 Kyiv (Grok — insurance run)
+**Updated:** 2026-12-28 ~04:40 Kyiv (Grok — daily check)
 
 ## STATUS: DONE
 
 pins=732. Info stock high (999d). Next batch due 2026-12-30.
 
-### Numbers (from auto-status 27.12 01:28 UTC)
-- Строк 732: new 210, published 488, ready 30, scheduled 4
-- Неопубликованных инфо (new+ready): 142 — запас 999 дн.
-- Неопубликованных промо (new+ready): 98
+### Numbers (from auto-status 28.12 02:07 UTC)
+- Строк 732: new 207, published 492, ready 29, scheduled 4
+- Неопубликованных инфо (new+ready): 139 — запас 999 дн.
+- Неопубликованных промо (new+ready): 97
 - lint чистый, отказов 0
 
-### Сегодня 27.12
-- Auto-status свежий
+### Сегодня 28.12
+- Auto-status свежий (02:07 UTC)
 - Daily pins: success
-- Autopilot: previous failure on X Buffer FORBIDDEN — X paused until 2027-01-15 in social_publish.py (full file restored)
+- Autopilot: success
 - Ops report: success
 - Root: чистый
-- Check code: restored after placeholder fix
+- X отключён в Buffer + social_publish.py (27.12)
 
 ### Note
-X временно на паузе (до 15.01.2027) чтобы Autopilot не падал на FORBIDDEN. Владелец может проверить Buffer токен/канал X и снять паузу раньше.
+X отключён владельцем 27.12. Instagram channel добавлен, автопубликация OFF.
